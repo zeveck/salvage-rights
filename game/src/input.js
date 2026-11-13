@@ -14,6 +14,12 @@ const VS_KEYS = {
   KeyW: [0, 'up'], KeyS: [0, 'down'], KeyA: [0, 'left'], KeyD: [0, 'right'], KeyF: [0, 'fire'], KeyG: [0, 'top'], KeyH: [0, 'power'], KeyR: [0, 'lock'],
   ArrowUp: [1, 'up'], ArrowDown: [1, 'down'], ArrowLeft: [1, 'left'], ArrowRight: [1, 'right'], Comma: [1, 'fire'], Period: [1, 'top'], Slash: [1, 'power'], KeyL: [1, 'lock'],
 };
+// The "Report a bug" form is open (or the event came from it): the player is
+// typing, so the game neither acts on the key nor cancels it.
+export function inReport(e) {
+  const fb = document.getElementById('report');
+  return !!fb && (document.activeElement === fb || !!(e && e.composedPath && e.composedPath().includes(fb)));
+}
 const freshVs = () => [0, 1].map(() => ({ keys: {}, fire: false, top: false, power: false, fireOn: false, topOn: false, lock: false, holdFire: false, holdTop: false }));
 
 export const Input = {
@@ -30,6 +36,7 @@ export const Input = {
 
   init() {
     addEventListener('keydown', (e) => {
+      if (inReport(e)) return;
       if (this.onAny) this.onAny();
       if (this.mode === 'versus') { this.vsKeyDown(e); return; }
       if (GAME_KEYS.has(e.code) && (this.active || !['Tab', 'Space', 'Enter'].includes(e.code))) e.preventDefault();
@@ -51,6 +58,7 @@ export const Input = {
       if (a === 'lock') this.lock = !this.lock;
     });
     addEventListener('keyup', (e) => {
+      if (inReport(e)) return;
       if (this.mode === 'versus') {
         const v = VS_KEYS[e.code];
         if (v) this.vs[v[0]].keys[v[1]] = false;

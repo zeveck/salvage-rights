@@ -42,6 +42,7 @@ You are in the driver's booth with a remote control. Your robot steers toward wh
 - **Pause:** Esc or P. **Mute:** M.
 - **Controller:** stick or d-pad to drive and move around menus, A main weapon and confirm, X top mount, B power and back, LB lock on, Y camera, Start pause.
 - On a phone, hold it sideways and use the on-screen controls. You can install it from your browser's menu to play full screen, even offline.
+- Found a bug? Pause and pick "Report a bug", or press Ctrl+Shift+X (you'll need a GitHub account).
 
 Empty their health, knock them off the arena, or out-damage them by the horn. Hits to the rear do more. Losing costs nothing but pride: retry for free, and the sponsors chip in some scrap. Your garage and progress are saved in your browser.
 
@@ -79,6 +80,10 @@ Then, after playing it:
 > --change make the High Rise fight against Updraft more forgiving. also, the flip effect seems a bit too effective since it flips you every time (unless there are mods to help, but i didn't see any). --publish --no-confirm
 
 > I think it's because the flip is very effective but doesn't hurt that much, but it makes it a bit tedious to fight, so it should probably work less and hurt a bit more. Also, the buzz saw seemed pretty ineffective when I used it / had it used against me, which was odd. Not saying to make it super strong though. I think were just need a general play balancing pass maybe.
+
+Then, to add a "Report a bug" button:
+
+> --feedback on --publish --no-confirm
 
 gamegen designed the game, had review agents polish the design, made the art, music and sound with these plugins, built it, and play-tested it:
 

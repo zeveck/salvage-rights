@@ -79,9 +79,10 @@ function loop(now) {
   let dt = (now - lastT) / 1000;
   lastT = now;
   if (dt > 0.1) dt = 0.1;
-  if (G.paused) Input.pollPauseButton();
+  const typing = reportOpen(); // the player is writing a bug report: no controller input
+  if (G.paused && !typing) Input.pollPauseButton();
   const driving = !G.paused && ['fight', 'countdown', 'ko', 'loading', 'boot'].includes(G.state);
-  PadNav.update(dt, !driving, `${G.state}:${document.querySelectorAll('#ui .modal').length}`);
+  if (!typing) PadNav.update(dt, !driving, `${G.state}:${document.querySelectorAll('#ui .modal').length}`);
   if (!G.frozen) frame(dt);
   if (G.scene && !G.stepping && !G.noRender) renderer.render(G.scene, camera);
   // Lower the resolution if a phone can't keep up.
@@ -370,11 +371,13 @@ export const Flow = {
     Audio.setDuck(0.35);
     Audio.stopLoops();
     Input.clear();
+    snapshot(); // the fight as it was, for a bug report, before the pause menu goes up
     UI.pause();
   },
   resume() {
     G.paused = false;
     Input.paused = false;
+    pauseShot = null;
     Input.latched = { fire: false, top: false, power: false };
     Audio.setDuck(1);
     Audio.loop('crowd', 'crowd', 0.28);
@@ -384,6 +387,7 @@ export const Flow = {
   retry() {
     G.paused = false;
     Input.paused = false;
+    pauseShot = null;
     if (G.mode === 'versus') { Input.active = false; Flow.startVersus(G.vs); return; }
     Audio.setDuck(1);
     Input.active = false;
@@ -392,6 +396,7 @@ export const Flow = {
   quitToGarage() {
     G.paused = false;
     Input.paused = false;
+    pauseShot = null;
     if (G.mode === 'versus') { Input.active = false; Flow.versus(); return; }
     Audio.setDuck(1);
     Input.active = false;
@@ -1129,6 +1134,61 @@ export function toggleMute() {
   Audio.setMuted(!!Save.data.settings.muted);
   Save.write();
   UI.onMuted();
+}
+
+// ---------------------------------------------------------------- bug reports
+// "Report a bug" (gh-feedback, in vendor/) files a GitHub issue from the player's
+// own account. Ctrl+Shift+X is set up in index.html, before this code.
+const fb = document.getElementById('report');
+const FEEDBACK_KEY = 'salvage-rights-feedback';
+{
+  const q = new URLSearchParams(location.search);
+  if (q.has('feedback')) {
+    try {
+      if (q.get('feedback') === 'off') localStorage.removeItem(FEEDBACK_KEY);
+      else localStorage.setItem(FEEDBACK_KEY, '1');
+    } catch { /* storage off */ }
+  }
+}
+const FEEDBACK = 'on'; // 'on' or 'hidden' (design/STATUS.md)
+export const showReport = !!fb?.getAttribute('repo') &&
+  (FEEDBACK === 'on' || (() => { try { return localStorage.getItem(FEEDBACK_KEY) === '1'; } catch { return false; } })());
+// Focus is in the form: the player is typing, so the game ignores its input.
+export function reportOpen() { return !!fb && document.activeElement === fb; }
+export function openReport() { if (fb && fb.open) fb.open(); }
+window.reportShortcut = () => Flow.pause(); // pauses a fight (and takes the picture); elsewhere does nothing
+
+// The picture sent with a report: the fight as it was when it paused, not the
+// pause menu. WebGL clears its picture after each frame, so draw one first.
+let pauseShot = null;
+function grab() {
+  if (G.scene) renderer.render(G.scene, camera);
+  return new Promise((r) => canvas.toBlob(r, 'image/png'));
+}
+function snapshot() { pauseShot = grab(); }
+if (fb) {
+  fb.getScreenshot = () => (G.paused && pauseShot) || grab();
+  if (window.desktop) fb.openLink = (url) => { window.open(url, '_blank'); return true; };
+  const errors = []; // the last few errors
+  const keep = (m) => { errors.push(String(m).replace(/\s+/g, ' ').slice(0, 200)); errors.splice(0, errors.length - 5); };
+  addEventListener('error', (e) => keep(e.message));
+  addEventListener('unhandledrejection', (e) => keep(e.reason?.message ?? e.reason));
+  const flat = (v) => String(v).replace(/\s+/g, ' ');
+  fb.getContext = () => {
+    const st = window.__game.state();
+    return {
+      game: 'Salvage Rights',
+      address: location.origin + location.pathname,
+      updated: document.lastModified,
+      build: window.desktop ? `desktop app (${window.desktop.platform})` : 'web',
+      browser: navigator.userAgent,
+      screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}x`,
+      mode: G.mode,
+      input: Input.usingPad ? 'controller' : Input.usingTouch ? 'touch' : 'keyboard',
+      state: flat(JSON.stringify(st)),
+      errors: errors.join(' | ') || 'none',
+    };
+  };
 }
 
 // ---------------------------------------------------------------- debug hook

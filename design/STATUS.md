@@ -9,6 +9,8 @@
 3. --change add a two-player mode on one keyboard --publish --no-confirm
 4. --change make the High Rise fight against Updraft more forgiving. also, the flip effect seems a bit too effective since it flips you every time (unless there are mods to help, but i didn't see any). --publish --no-confirm
    Note during that change: "I think it's because the flip is very effective but doesn't hurt that much, but it makes it a bit tedious to fight, so it should probably work less and hurt a bit more. Also, the buzz saw seemed pretty ineffective when I used it / had it used against me, which was odd. Not saying to make it super strong though. I think were just need a general play balancing pass maybe."
+5. /gamegen --feedback on --publish --no-confirm
+   (run for the owner on 2026-11-13)
 
 ## Settings
 - 3D: yes
@@ -19,6 +21,7 @@
 - Rounds: 2
 - Publish: first to github.io; then moved to salvagerights.synapticnoise.com with the gallery and making-of, from .env settings
 - Credit: Rich Conlan (from github)
+- Feedback: on
 - ElevenLabs tier: creator (reported by the setup check). No credit line needed; selling is allowed.
 - Available: imagegen2, nanogen, audiogen, meshgen (2047 credits), playwright-cli, Pillow (installed this run)
 

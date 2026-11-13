@@ -42,6 +42,7 @@ The robot steers itself toward the direction you push and drives there. It has r
 | Change camera | C | Top-bar icon | - |
 | Pause | Esc or P | Top-bar icon | Start |
 | Mute | M | Pause and Settings | - |
+| Report a bug | Ctrl+Shift+X (not F: F is a game key) | Pause and Settings | Pause menu |
 
 Shift is not bound (Sticky Keys).
 
@@ -774,3 +775,8 @@ Measured with `tools/balance.mjs`, compared with the published version. All reco
 **High Rise falls.** A full career run on these numbers then lost 15 straight to Vertigo by ring-out: its drum pops you into the air, and under 50% health any height carried you over the edge. `tools/edge.mjs` showed why: light drives (Hover Pods, Scrap Wheels) lost 80-100% of the time at about 28-30% health, since one pop reached the edge from almost anywhere, which erased the bottom of the health bar. Mid-air falls and sliding straight over the kerb now need under 15% health, on any open-sided arena. Teetering, which you can reverse out of, still applies below 50%. Vertigo's herding drops from 0.7 to 0.4.
 
 Hover Pods take less extra knockback (-0.1, was -0.3), and Vertigo's scout hint names the counter: heavier drives.
+
+## Change: "Report a bug" (feedback on)
+
+A **Report a bug** button in the pause menu (career and Versus) and in Settings opens the bundled gh-feedback form (`game/vendor/gh-feedback.js`), which files a GitHub issue in zeveck/salvage-rights from the player's own account, with a picture of the fight and the game's details. **Ctrl+Shift+X** opens it from anywhere; X because F is a game key (top mount, and Player 1's weapon in Versus), and X is used nowhere else. While the form has focus the game ignores keys and the controller. The game's own keys are unchanged; on a keyboard, Ctrl+Shift+X is the way to the form during a fight (the pause menu has never been keyboard-navigable), and the Settings button is reachable with Tab.
+
