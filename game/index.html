@@ -47,10 +47,10 @@
   <div class="boot-bar"><div id="boot-fill" style="width:8%"></div></div>
 </div>
 <script>
-  // Ctrl+Shift+X opens "Report a bug" from anywhere, even if the game is stuck.
-  // (X, not F: F is a game key.) Kept apart from the game's code on purpose.
+  // Ctrl+Shift+F opens "Report a bug" from anywhere, even if the game is stuck.
+  // Plain F (no Ctrl+Shift) is still a game key. Kept apart from the game's code on purpose.
   addEventListener('keydown', (e) => {
-    if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.key.toLowerCase() !== 'x') return;
+    if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.code !== 'KeyF') return;
     const fb = document.getElementById('report');
     if (!fb?.getAttribute('repo') || document.activeElement === fb) return;
     e.preventDefault();

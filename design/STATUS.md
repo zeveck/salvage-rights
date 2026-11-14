@@ -11,6 +11,8 @@
    Note during that change: "I think it's because the flip is very effective but doesn't hurt that much, but it makes it a bit tedious to fight, so it should probably work less and hurt a bit more. Also, the buzz saw seemed pretty ineffective when I used it / had it used against me, which was odd. Not saying to make it super strong though. I think were just need a general play balancing pass maybe."
 5. /gamegen --feedback on --publish --no-confirm
    (run for the owner on 2026-11-13)
+6. Report a bug: updated to the fixed form (gh-feedback 2026.11.14), and the shortcut is now Ctrl+Shift+F
+   (run for the owner on 2026-11-14)
 
 ## Settings
 - 3D: yes

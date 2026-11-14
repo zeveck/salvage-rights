@@ -1138,7 +1138,7 @@ export function toggleMute() {
 
 // ---------------------------------------------------------------- bug reports
 // "Report a bug" (gh-feedback, in vendor/) files a GitHub issue from the player's
-// own account. Ctrl+Shift+X is set up in index.html, before this code.
+// own account. Ctrl+Shift+F is set up in index.html, before this code.
 const fb = document.getElementById('report');
 const FEEDBACK_KEY = 'salvage-rights-feedback';
 {

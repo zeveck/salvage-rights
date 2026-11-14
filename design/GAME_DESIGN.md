@@ -42,7 +42,7 @@ The robot steers itself toward the direction you push and drives there. It has r
 | Change camera | C | Top-bar icon | - |
 | Pause | Esc or P | Top-bar icon | Start |
 | Mute | M | Pause and Settings | - |
-| Report a bug | Ctrl+Shift+X (not F: F is a game key) | Pause and Settings | Pause menu |
+| Report a bug | Ctrl+Shift+F (plain F stays a game key) | Pause and Settings | Pause menu |
 
 Shift is not bound (Sticky Keys).
 
@@ -778,5 +778,5 @@ Hover Pods take less extra knockback (-0.1, was -0.3), and Vertigo's scout hint 
 
 ## Change: "Report a bug" (feedback on)
 
-A **Report a bug** button in the pause menu (career and Versus) and in Settings opens the bundled gh-feedback form (`game/vendor/gh-feedback.js`), which files a GitHub issue in zeveck/salvage-rights from the player's own account, with a picture of the fight and the game's details. **Ctrl+Shift+X** opens it from anywhere; X because F is a game key (top mount, and Player 1's weapon in Versus), and X is used nowhere else. While the form has focus the game ignores keys and the controller. The game's own keys are unchanged; on a keyboard, Ctrl+Shift+X is the way to the form during a fight (the pause menu has never been keyboard-navigable), and the Settings button is reachable with Tab.
+A **Report a bug** button in the pause menu (career and Versus) and in Settings opens the bundled gh-feedback form (`game/vendor/gh-feedback.js`), which files a GitHub issue in zeveck/salvage-rights from the player's own account, with a picture of the fight and the game's details. **Ctrl+Shift+F** opens it from anywhere; plain F stays a game key (top mount, and Player 1's weapon in Versus), since the shortcut only fires with Ctrl+Shift held and stops the key before the game sees it. While the form has focus the game ignores keys and the controller. The game's own keys are unchanged; on a keyboard, Ctrl+Shift+F is the way to the form during a fight (the pause menu has never been keyboard-navigable), and the Settings button is reachable with Tab.
 
