@@ -17,7 +17,8 @@ import { CANONICAL, parseBuild } from './canonical.js';
 import { setupVersus, rosterBuild, VS_ARENAS } from './versus.js';
 
 const canvas = document.getElementById('view');
-const isPhone = matchMedia('(pointer: coarse)').matches;
+// Windows is a computer, whatever its browser says about touch (Chrome there can claim a touchscreen that isn't there, and no mouse)
+const isPhone = !/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isPhone, powerPreference: 'high-performance' });
 renderer.setClearColor(0x0c0d10);
 renderer.outputColorSpace = THREE.SRGBColorSpace;

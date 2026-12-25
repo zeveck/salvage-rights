@@ -43,7 +43,15 @@ const mkTag = (mk) => h(`span.mk.m${mk}`, {}, MK_NAMES[mk]);
 const scrapTag = () => h('span.scrap', { html: SVG.scrap }, ` ${Save.data.scrap.toLocaleString('en-US')}`);
 
 // A part's description, worded for this device.
-const isTouch = () => matchMedia('(pointer: coarse)').matches;
+// Windows is a computer, whatever its browser says about touch (Chrome there can claim a touchscreen that isn't there, and no mouse);
+// there, a real touch brings the touch controls, in the middle of a fight too.
+let touched = false;
+const isTouch = () => touched || (!/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches);
+addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch' || isTouch()) return;
+  touched = true;
+  if (Input.active && Input.mode !== 'versus' && UI.touchBuild) UI.setupTouch(UI.touchBuild);
+}, true);
 export function partDesc(id) {
   const p = PARTS[id];
   if (isTouch() && p.hold) return 'Tap TOP to switch on: it aims itself.';
@@ -147,7 +155,7 @@ export const UI = {
     this.modal(h('h2', {}, title), h('p', {}, text), h('.row', {}, btn(yes, () => { this.closeModal(); fn(); }, 'primary'), btn('Cancel', () => this.closeModal())));
   },
   howto(back) {
-    const touch = matchMedia('(pointer: coarse)').matches;
+    const touch = isTouch();
     const mh = this.modal(
       h('h2', {}, 'How to play'),
       h('p', {}, 'You are in the driver\'s booth with a remote control. Your robot steers toward where you push and drives there, so aiming your weapon means driving well.'),
@@ -532,8 +540,8 @@ export const UI = {
   },
   setupTouch(b) {
     const zone = document.getElementById('touch');
-    const coarse = matchMedia('(pointer: coarse)').matches;
-    if (!coarse) { zone.classList.add('hidden'); return; }
+    this.touchBuild = b;
+    if (!isTouch()) { zone.classList.add('hidden'); return; }
     Input.usingTouch = true;
     zone.classList.remove('hidden');
     zone.innerHTML = '';
