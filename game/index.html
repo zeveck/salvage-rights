@@ -154,6 +154,7 @@
 <link rel="preload" href="fonts/Rajdhani-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Rajdhani-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="vendor/report.js"></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -173,22 +174,10 @@
   <div class="boot-title">SALVAGE RIGHTS</div>
   <div class="boot-bar"><div id="boot-fill" style="width:8%"></div></div>
 </div>
-<script>
-  // Ctrl+Shift+F opens "Report a bug" from anywhere, even if the game is stuck.
-  // Plain F (no Ctrl+Shift) is still a game key. Kept apart from the game's code on purpose.
-  addEventListener('keydown', (e) => {
-    if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.code !== 'KeyF') return;
-    const fb = document.getElementById('report');
-    if (!fb?.getAttribute('repo') || document.activeElement === fb) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    try { window.reportShortcut?.(); } catch {}   // the game pauses, if it still can
-    fb.open();
-  }, true);
-</script>
 <script type="module" src="src/main.js"></script>
 <script type="module" src="vendor/gh-feedback.js" data-optional></script>
-<gh-feedback id="report" trigger="none" repo="zeveck/salvage-rights" template="bug.yml"
-  types="bug,feature" theme="dark" color="#d4490b"></gh-feedback>
+<gh-feedback id="report" trigger="none" repo="zeveck/salvage-rights" template="bug.yml" voice gamepad
+  endpoint="https://gamegen-feedback.royal-firefly-5112.workers.dev/feedback" send-screenshot labels="player-report"
+  heading="Report a bug" types="bug,feature" theme="dark" color="#d4490b"></gh-feedback>
 </body>
 </html>

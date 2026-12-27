@@ -332,9 +332,8 @@ kbd.lit { background: var(--yellow); color: #16130a; border-color: #fff; }
   .center h2 { font-size: 54px; }
 }
 
-/* "Report a bug" form: in the game's colors, and typeable (the page itself is no-select). */
+/* "Report a bug" form: in the game's colors. */
 gh-feedback {
-  -webkit-user-select: text; user-select: text; touch-action: auto;
   font-family: 'Rajdhani', system-ui, sans-serif;
   --gh-feedback-bg: #14171c; --gh-feedback-text: #eef2f5; --gh-feedback-border: #3b424e; --gh-feedback-input-bg: #1d2128;
 }

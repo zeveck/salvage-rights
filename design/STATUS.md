@@ -75,3 +75,6 @@
 - Flip Risk 10-50% by build, launch immunity 6 s, launches can't ring you out, flipper hits harder. Saw no longer pushes targets out of reach; Ram, Sledge, Rail up; Arc down. Updraft eased. No new assets.
 - Full career run on the final balance reached the Champion screen with 8 losses (was 20-24), at most 3 in a row. Bot took Easy. Browser replay 17/18, fight 14 still loses in replay only and is won in the full run. Falls on open-sided arenas need under 15% health.
 - All 18 recordings re-made on purpose, since weapons changed. Versus retuned. Numbers are from bots, not people.
+
+## Change: "Report a bug" (2026-12-27)
+- Reports go straight in through the shared report server, with a picture, and need no GitHub account. The plumbing moved to gamegen's report.js; holding Create on a controller for a second opens it. The controller followed is the one in use.

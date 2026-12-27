@@ -5,7 +5,7 @@ import {
   takeSalvage, ringerUpgrade, startNgPlus, sellPrice, sponsorDeal,
 } from './state.js';
 import { Audio } from './audio.js';
-import { Input, inReport } from './input.js';
+import { Input, inReport, createName } from './input.js';
 import { Flow, G, toggleMute, setCamera, showReport, openReport } from './main.js';
 import { PATTERNS } from './paint.js';
 import { VS_ROSTER, VS_ARENAS, rosterBuild } from './versus.js';
@@ -162,9 +162,9 @@ export const UI = {
       h('h3', {}, 'Controls'),
       touch
         ? h('.keys', {}, h('b', {}, 'Left side'), h('span', {}, 'Drag to drive'), h('b', {}, 'Fire'), h('span', {}, 'Main weapon. Hold-type weapons switch on and off with a tap'), h('b', {}, 'Top'), h('span', {}, 'Top mount, if fitted'), h('b', {}, 'Power'), h('span', {}, 'Your power, if fitted; uses energy'), h('b', {}, 'Lock'), h('span', {}, 'Always face the rival, at lower speed'))
-        : h('.keys', {}, h('b', {}, 'WASD / Arrows'), h('span', {}, 'Drive'), h('b', {}, 'Space or J'), h('span', {}, 'Main weapon: tap or hold, depending on the weapon'), h('b', {}, 'K, E or F'), h('span', {}, 'Top mount'), h('b', {}, 'L or R'), h('span', {}, 'Power (uses energy)'), h('b', {}, 'Q or Tab'), h('span', {}, 'Lock: always face the rival, at lower speed'), h('b', {}, 'C'), h('span', {}, 'Change camera: booth or chase'), h('b', {}, 'Esc or P'), h('span', {}, 'Pause'), h('b', {}, 'M'), h('span', {}, 'Mute'), showReport ? h('b', {}, 'Ctrl+Shift+F') : null, showReport ? h('span', {}, 'Report a bug') : null),
+        : h('.keys', {}, h('b', {}, 'WASD / Arrows'), h('span', {}, 'Drive'), h('b', {}, 'Space or J'), h('span', {}, 'Main weapon: tap or hold, depending on the weapon'), h('b', {}, 'K, E or F'), h('span', {}, 'Top mount'), h('b', {}, 'L or R'), h('span', {}, 'Power (uses energy)'), h('b', {}, 'Q or Tab'), h('span', {}, 'Lock: always face the rival, at lower speed'), h('b', {}, 'C'), h('span', {}, 'Change camera: booth or chase'), h('b', {}, 'Esc or P'), h('span', {}, 'Pause'), h('b', {}, 'M'), h('span', {}, 'Mute'), showReport() ? h('b', {}, 'Ctrl+Shift+F') : null, showReport() ? h('span', {}, 'Report a bug') : null),
       touch ? null : h('h3', {}, 'Controller'),
-      touch ? null : h('.keys', {}, h('b', {}, 'Stick or d-pad'), h('span', {}, 'Drive, and move around menus'), h('b', {}, 'A'), h('span', {}, 'Main weapon; confirm in menus'), h('b', {}, 'X'), h('span', {}, 'Top mount'), h('b', {}, 'B'), h('span', {}, 'Power; back in menus'), h('b', {}, 'LB'), h('span', {}, 'Lock on'), h('b', {}, 'Y'), h('span', {}, 'Change camera'), h('b', {}, 'Start'), h('span', {}, 'Pause')),
+      touch ? null : h('.keys', {}, h('b', {}, 'Stick or d-pad'), h('span', {}, 'Drive, and move around menus'), h('b', {}, 'A'), h('span', {}, 'Main weapon; confirm in menus'), h('b', {}, 'X'), h('span', {}, 'Top mount'), h('b', {}, 'B'), h('span', {}, 'Power; back in menus'), h('b', {}, 'LB'), h('span', {}, 'Lock on'), h('b', {}, 'Y'), h('span', {}, 'Change camera'), h('b', {}, 'Start'), h('span', {}, 'Pause'), showReport() ? h('b', {}, `Hold ${createName()}`) : null, showReport() ? h('span', {}, 'Report a bug') : null),
       h('h3', {}, 'Winning'),
       h('ul', {}, h('li', {}, 'Empty their health, push them off the arena, or out-damage them by the horn.'), h('li', {}, 'Hits to the rear do 25% more; to the side, 10% more.'), h('li', {}, 'A red wedge on the floor means a big swing is coming: get out of it.')),
       h('h3', {}, 'Salvage rights'),
@@ -195,7 +195,7 @@ export const UI = {
       navigator.vibrate ? h('.setrow', {}, h('span', {}, 'Vibration'), seg([[true, 'On'], [false, 'Off']], st.vibrate !== false, (v) => { st.vibrate = v; Save.write(); })) : null,
       window.desktop ? null : h('.setrow', {}, h('span', {}, 'Offline play'), h('span.note', {}, offlineText)),
       fsRow,
-      h('.row', {}, btn('Close', () => this.closeModal(), 'primary'), showReport ? btn('Report a bug', () => openReport()) : null, btn('Reset save', () => this.confirm('Reset your save?', 'This wipes your garage and ladder position for good.', 'Reset', () => { Save.reset(); Flow.title(); }))));
+      h('.row', {}, btn('Close', () => this.closeModal(), 'primary'), showReport() ? btn('Report a bug', () => openReport()) : null, btn('Reset save', () => this.confirm('Reset your save?', 'This wipes your garage and ladder position for good.', 'Reset', () => { Save.reset(); Flow.title(); }))));
   },
   credits() {
     this.modal(
@@ -769,7 +769,7 @@ export const UI = {
           btn('Restart match', () => { this.closeModal(); Flow.retry(); }),
           btn('Change robots', () => { this.closeModal(); Flow.quitToGarage(); }),
           btn(Audio.mutedAll ? 'Unmute' : 'Mute', () => { toggleMute(); this.pause(); }),
-          showReport ? btn('Report a bug', () => openReport()) : null,
+          showReport() ? btn('Report a bug', () => openReport()) : null,
           btn('Title', () => { this.closeModal(); Flow.title(); })));
       return;
     }
@@ -782,7 +782,7 @@ export const UI = {
         btn(Audio.mutedAll ? 'Unmute' : 'Mute', () => { toggleMute(); this.pause(); }),
         btn(`Camera: ${G.camMode}`, () => { setCamera(); this.pause(); }),
         btn('How to play', () => this.howto(() => this.pause())),
-        showReport ? btn('Report a bug', () => openReport()) : null,
+        showReport() ? btn('Report a bug', () => openReport()) : null,
         window.desktop ? btn('Quit to desktop', () => window.desktop.quit()) : null));
   },
   lost(n, r) {

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RIVALS, LEAGUES, PARTS, DEFAULT_PAINT, STARTER_BUILD } from './catalog.js';
 import { Save, currentBuild, prizeFor, recordWin, recordLoss, salvageOffer, lockRinger, salvagePayout } from './state.js';
-import { Input } from './input.js';
+import { Input, inReport } from './input.js';
 import { PadNav } from './padnav.js';
 import { Audio } from './audio.js';
 import { DT } from './sim.js';
@@ -80,10 +80,10 @@ function loop(now) {
   let dt = (now - lastT) / 1000;
   lastT = now;
   if (dt > 0.1) dt = 0.1;
-  const typing = reportOpen(); // the player is writing a bug report: no controller input
+  const typing = inReport(); // the player is writing a bug report: no controller input
   if (G.paused && !typing) Input.pollPauseButton();
   const driving = !G.paused && ['fight', 'countdown', 'ko', 'loading', 'boot'].includes(G.state);
-  if (!typing) PadNav.update(dt, !driving, `${G.state}:${document.querySelectorAll('#ui .modal').length}`);
+  PadNav.update(dt, !driving, `${G.state}:${document.querySelectorAll('#ui .modal').length}`, typing);
   if (!G.frozen) frame(dt);
   if (G.scene && !G.stepping && !G.noRender) renderer.render(G.scene, camera);
   // Lower the resolution if a phone can't keep up.
@@ -244,6 +244,7 @@ addEventListener('pointerup', () => { dragX = null; });
 export const Flow = {
   async title() {
     G.state = 'title';
+    report?.resumed();
     G.mode = 'career';
     Input.endVersus();
     Input.active = false;
@@ -293,6 +294,7 @@ export const Flow = {
     Input.startVersus([{ fire: false, top: false }, { fire: false, top: false }]);
     Input.active = false;
     G.paused = false; Input.paused = false;
+    report?.resumed();
     G.state = 'versus';
     Audio.stopLoops();
     UI.clear();
@@ -372,13 +374,13 @@ export const Flow = {
     Audio.setDuck(0.35);
     Audio.stopLoops();
     Input.clear();
-    snapshot(); // the fight as it was, for a bug report, before the pause menu goes up
+    report?.snapshot(); // the fight as it was, for a bug report, before the pause menu goes up
     UI.pause();
   },
   resume() {
     G.paused = false;
     Input.paused = false;
-    pauseShot = null;
+    report?.resumed();
     Input.latched = { fire: false, top: false, power: false };
     Audio.setDuck(1);
     Audio.loop('crowd', 'crowd', 0.28);
@@ -388,7 +390,7 @@ export const Flow = {
   retry() {
     G.paused = false;
     Input.paused = false;
-    pauseShot = null;
+    report?.resumed();
     if (G.mode === 'versus') { Input.active = false; Flow.startVersus(G.vs); return; }
     Audio.setDuck(1);
     Input.active = false;
@@ -397,7 +399,7 @@ export const Flow = {
   quitToGarage() {
     G.paused = false;
     Input.paused = false;
-    pauseShot = null;
+    report?.resumed();
     if (G.mode === 'versus') { Input.active = false; Flow.versus(); return; }
     Audio.setDuck(1);
     Input.active = false;
@@ -1138,59 +1140,24 @@ export function toggleMute() {
 }
 
 // ---------------------------------------------------------------- bug reports
-// "Report a bug" (gh-feedback, in vendor/) files a GitHub issue from the player's
-// own account. Ctrl+Shift+F is set up in index.html, before this code.
-const fb = document.getElementById('report');
-const FEEDBACK_KEY = 'salvage-rights-feedback';
-{
-  const q = new URLSearchParams(location.search);
-  if (q.has('feedback')) {
-    try {
-      if (q.get('feedback') === 'off') localStorage.removeItem(FEEDBACK_KEY);
-      else localStorage.setItem(FEEDBACK_KEY, '1');
-    } catch { /* storage off */ }
-  }
-}
-const FEEDBACK = 'on'; // 'on' or 'hidden' (design/STATUS.md)
-export const showReport = !!fb?.getAttribute('repo') &&
-  (FEEDBACK === 'on' || (() => { try { return localStorage.getItem(FEEDBACK_KEY) === '1'; } catch { return false; } })());
-// Focus is in the form: the player is typing, so the game ignores its input.
-export function reportOpen() { return !!fb && document.activeElement === fb; }
-export function openReport() { if (fb && fb.open) fb.open(); }
-window.reportShortcut = () => Flow.pause(); // pauses a fight (and takes the picture); elsewhere does nothing
-
-// The picture sent with a report: the fight as it was when it paused, not the
-// pause menu. WebGL clears its picture after each frame, so draw one first.
-let pauseShot = null;
-function grab() {
-  if (G.scene) renderer.render(G.scene, camera);
-  return new Promise((r) => canvas.toBlob(r, 'image/png'));
-}
-function snapshot() { pauseShot = grab(); }
-if (fb) {
-  fb.getScreenshot = () => (G.paused && pauseShot) || grab();
-  if (window.desktop) fb.openLink = (url) => { window.open(url, '_blank'); return true; };
-  const errors = []; // the last few errors
-  const keep = (m) => { errors.push(String(m).replace(/\s+/g, ' ').slice(0, 200)); errors.splice(0, errors.length - 5); };
-  addEventListener('error', (e) => keep(e.message));
-  addEventListener('unhandledrejection', (e) => keep(e.reason?.message ?? e.reason));
-  const flat = (v) => String(v).replace(/\s+/g, ' ');
-  fb.getContext = () => {
-    const st = window.__game.state();
-    return {
-      game: 'Salvage Rights',
-      address: location.origin + location.pathname,
-      updated: document.lastModified,
-      build: window.desktop ? `desktop app (${window.desktop.platform})` : 'web',
-      browser: navigator.userAgent,
-      screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}x`,
-      mode: G.mode,
-      input: Input.usingPad ? 'controller' : Input.usingTouch ? 'touch' : 'keyboard',
-      state: flat(JSON.stringify(st)),
-      errors: errors.join(' | ') || 'none',
-    };
-  };
-}
+// "Report a bug" (gh-feedback, in vendor/) files an issue through the shared
+// report server. The plumbing (Ctrl+Shift+F, holding Create on a controller,
+// ?feedback, the details sent) is vendor/report.js, which runs before this code.
+// The picture sent is the fight as it was when it paused, not the pause menu.
+const report = window.gameReport;
+report?.setup({
+  game: 'Salvage Rights', key: 'salvage-rights', visibility: 'on', // 'on' or 'hidden' (design/STATUS.md)
+  state: () => ({ ...window.__game.state(), mode: G.mode }),
+  pause: () => Flow.pause(), // pauses a fight; elsewhere does nothing
+  // WebGL clears its picture after each frame, so draw one first.
+  grab: () => {
+    if (G.scene) renderer.render(G.scene, camera);
+    return new Promise((r) => canvas.toBlob(r, 'image/png'));
+  },
+  releaseAll: () => Input.clear(),
+});
+export function showReport() { return !!report?.shown(); }
+export function openReport() { report?.open(); }
 
 // ---------------------------------------------------------------- debug hook
 function canonicalBuild(n) { return parseBuild(CANONICAL[n - 1]); }
@@ -1198,7 +1165,7 @@ window.__game = {
   state: () => {
     const f = G.fight;
     return {
-      screen: G.state, level: G.rivalN, frozen: G.frozen, paused: G.paused,
+      screen: G.state, input: Input.usingPad ? 'controller' : Input.usingTouch ? 'touch' : 'keyboard', level: G.rivalN, frozen: G.frozen, paused: G.paused,
       scrap: Save.data.scrap, next: Save.data.next, inventory: Save.data.inventory.length,
       fight: f ? { t: +f.t.toFixed(2), tick: f.tick, over: f.over, result: f.result, me: { x: +f.robots[0].x.toFixed(2), z: +f.robots[0].z.toFixed(2), h: +f.robots[0].h.toFixed(2), hp: +f.robots[0].hp.toFixed(1), speed: +f.robots[0].speedNow.toFixed(2) }, foe: { x: +f.robots[1].x.toFixed(2), z: +f.robots[1].z.toFixed(2), hp: +f.robots[1].hp.toFixed(1) } } : null,
       levelComplete: !!(f && f.over && f.result.winner === 0),

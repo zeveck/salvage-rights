@@ -1,6 +1,6 @@
 // Every menu works with a controller: stick or d-pad moves between buttons,
 // A presses, B goes back. Nothing shows until a controller is actually used.
-import { Input } from './input.js';
+import { Input, activePad } from './input.js';
 
 const FOCUSABLE = 'button:not(:disabled), a[href]';
 const BACK_LABELS = ['close', 'cancel', 'resume', 'back to garage'];
@@ -83,10 +83,9 @@ export const PadNav = {
   },
 
   // Called every frame. `inMenus` is false while driving.
-  update(dt, inMenus, screenKey) {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    let p = null;
-    for (const q of pads) if (q) { p = q; break; }
+  // With `typing` ("Report a bug" is open) it only keeps track of what's down.
+  update(dt, inMenus, screenKey, typing = false) {
+    const p = activePad();
     if (!p) return;
     const b = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
     let x = Math.abs(p.axes[0]) > 0.5 ? Math.sign(p.axes[0]) : 0;
@@ -96,6 +95,13 @@ export const PadNav = {
     if (b(12)) y = -1;
     if (b(13)) y = 1;
     const A = b(0), B = b(1);
+    if (typing) {
+      this.prev = { A, B };
+      this.held = x || y ? (x ? `x${x}` : `y${y}`) : '';
+      this.repeat = 0.34;
+      Input.trackPad(p);
+      return;
+    }
     const used = A || B || x !== 0 || y !== 0 || b(9) || b(2) || b(3) || b(4);
     if (used && !Input.usingPad) Input.usingPad = true;
     if (!inMenus) {

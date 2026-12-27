@@ -17,8 +17,29 @@ const VS_KEYS = {
 // The "Report a bug" form is open (or the event came from it): the player is
 // typing, so the game neither acts on the key nor cancels it.
 export function inReport(e) {
-  const fb = document.getElementById('report');
-  return !!fb && (document.activeElement === fb || !!(e && e.composedPath && e.composedPath().includes(fb)));
+  return !!window.gameReport?.isOpen() || !!e?.composedPath?.().some((n) => n.id === 'report');
+}
+
+// The controller in use: the last one with a button down or a stick moved. Some
+// computers list a controller twice, the first a copy that never changes.
+let padIndex = null;
+const lastAxes = {};
+export function activePad() {
+  let pads = [];
+  try { pads = [...(navigator.getGamepads?.() || [])].filter((p) => p?.connected); } catch { /* not allowed here */ }
+  // A stick counts when it moves, not where it rests (one can rest off-center).
+  const used = pads.find((p) => p.buttons.some((b) => b.pressed)
+    || p.axes.some((a, i) => Math.abs(a - (lastAxes[p.index]?.[i] ?? a)) > 0.5));
+  for (const p of pads) if (!lastAxes[p.index] || p === used) lastAxes[p.index] = [...p.axes];
+  if (used) padIndex = used.index;
+  return pads.find((p) => p.index === padIndex) || pads[0] || null;
+}
+// What that controller calls standard button 8 (held, it opens "Report a bug").
+export function createName() {
+  const id = activePad()?.id || '';
+  if (/045e|xbox|xinput/i.test(id)) return 'View';
+  if (/054c|dualsense|dualshock|playstation|wireless controller/i.test(id)) return 'Create';
+  return /057e|pro controller|joy-con/i.test(id) ? '\u2212' : 'View';
 }
 const freshVs = () => [0, 1].map(() => ({ keys: {}, fire: false, top: false, power: false, fireOn: false, topOn: false, lock: false, holdFire: false, holdTop: false }));
 
@@ -117,13 +138,16 @@ export const Input = {
 
   // A gamepad must be able to resume too; consume() doesn't run while paused.
   pollPauseButton() {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    for (const p of pads) {
-      if (!p) continue;
-      const b = p.buttons[9] && p.buttons[9].pressed;
-      if (b && !this.pad9 && this.onPause) this.onPause();
-      this.pad9 = b;
-    }
+    const p = activePad();
+    if (!p) return;
+    const b = p.buttons[9] && p.buttons[9].pressed;
+    if (b && !this.pad9 && this.onPause) this.onPause();
+    this.pad9 = b;
+  },
+  // Note what's down without acting on it, while "Report a bug" is open.
+  trackPad(p) {
+    const b = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
+    this.pad0 = b(0); this.pad1 = b(1); this.pad2 = b(2); this.pad3 = b(3); this.pad4 = b(4); this.pad9 = b(9);
   },
 
   // One tick. `toWorld(x, y)` maps screen-relative push to floor direction.
@@ -139,9 +163,8 @@ export const Input = {
     let firePressed = this.latched.fire, topPressed = this.latched.top, powerPressed = this.latched.power;
     let fire = !!k.fire || this.touchFireHeld, top = !!k.top || this.touchTopHeld;
     // Gamepad.
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    for (const p of pads) {
-      if (!p) continue;
+    const p = activePad();
+    if (p && !inReport()) {
       const b = (i) => p.buttons[i] && p.buttons[i].pressed;
       if (Math.abs(p.axes[0]) > 0.2 || Math.abs(p.axes[1]) > 0.2) { x = p.axes[0]; y = -p.axes[1]; }
       else if (b(12) || b(13) || b(14) || b(15)) {
