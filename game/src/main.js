@@ -250,6 +250,7 @@ export const Flow = {
     Input.active = false;
     clearTimeout(G.victoryTimer);
     Audio.stopLoops();
+    G.paused = false; Input.paused = false; Audio.setDuck(1); // from the pause menu in versus
     UI.clear();
     await enterShow('title', () => myRobot());
     Audio.music('garage');
@@ -391,8 +392,8 @@ export const Flow = {
     G.paused = false;
     Input.paused = false;
     report?.resumed();
-    if (G.mode === 'versus') { Input.active = false; Flow.startVersus(G.vs); return; }
     Audio.setDuck(1);
+    if (G.mode === 'versus') { Input.active = false; Flow.startVersus(G.vs); return; }
     Input.active = false;
     Flow.startFight(G.rivalN, G.exhibition);
   },
@@ -400,8 +401,8 @@ export const Flow = {
     G.paused = false;
     Input.paused = false;
     report?.resumed();
-    if (G.mode === 'versus') { Input.active = false; Flow.versus(); return; }
     Audio.setDuck(1);
+    if (G.mode === 'versus') { Input.active = false; Flow.versus(); return; }
     Input.active = false;
     Flow.garage();
   },
